@@ -246,6 +246,27 @@ class ComplaintExtractor:
                         "raw_span": span,
                     })
 
+        # Preserve explicit side for common paired limbs. GLiNER can find the
+        # symptom span while missing or misclassifying the anatomical span.
+        for match in re.finditer(r"\b(left|right)\s+(arm|leg)\b", complaint, re.IGNORECASE):
+            side = match.group(1).upper()
+            limb = match.group(2).upper()
+            span = complaint[match.start():match.end()]
+            existing = next(
+                (part for part in result["affected_body_parts"]
+                 if part["raw_span"].casefold() == span.casefold()),
+                None,
+            )
+            if existing:
+                existing["region"] = f"{side}_{limb}"
+                existing["laterality"] = side
+            elif not self._is_other_person(complaint, span):
+                result["affected_body_parts"].append({
+                    "region": f"{side}_{limb}",
+                    "laterality": side,
+                    "raw_span": span,
+                })
+
         # Map common stomach-pain wording to the canonical training label.
         stomach_pain = re.compile(
             r"\b(?:stomach|abdominal|belly|tummy)\s+(?:pain|ache|aching)\b"
