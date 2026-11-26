@@ -5,10 +5,45 @@ This project is a prototype that turns a patient's free-text complaint into stru
 ## Current status
 
 - The models were trained and evaluated in Google Colab.
-- A FastAPI demo was run from Colab and returned JSON from `POST /extract`.
-- The Colab URL is temporary. It stops working when the Colab runtime stops.
-- This repository currently contains the downloaded notebook and data preparation files. It does **not** yet contain a standalone, locally runnable API package or the trained model weights.
-- The notebook expects model files in Google Drive. See `SheSafes_TrackA_Encoder.ipynb` for the training and demo workflow.
+- A FastAPI demo was run from Colab and returned JSON.
+- This repository now includes a standalone FastAPI entry point, inference module, Docker setup, and a small browser demo. The local API setup has not yet been verified in a fresh environment.
+- Trained model weights are not included. They must be downloaded from the project's Google Drive and placed in the folders below before starting the API.
+- The Colab URL is temporary and stops working when its runtime stops.
+- The original training notebook remains available for the Colab training workflow.
+
+## Run locally
+
+Use Python 3.11. Download the trained folders from Google Drive and place them here:
+
+```text
+models/
+├── gliner_tracka_span_v2/
+│   └── checkpoint-3264/   # include gliner_config.json and model weights
+└── tracka_severity_v3_weighted/  # include config, tokenizer, and model weights
+```
+
+Then install the CPU version of PyTorch and the API dependencies:
+
+```bash
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+python -m pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Open `http://127.0.0.1:8000/` for the small demo page or `http://127.0.0.1:8000/docs` for Swagger. The API route required by the assignment is `POST /api/v1/extract-complaint`; `GET /health` reports readiness. The earlier Colab route `POST /extract` remains as a compatibility route.
+
+### Docker
+
+After putting the model folders under `models/`, run:
+
+```bash
+docker compose up --build
+```
+
+The app is then available at `http://127.0.0.1:8000/`. Model files are mounted read-only and are not copied into the image.
 
 ## Example output
 
@@ -36,9 +71,9 @@ Input: `I have had a headache for three days.`
 }
 ```
 
-## Demo API
+## Request format
 
-In the Colab session, open its current `/docs` URL and use `POST /extract`. Example request:
+Example request body for `POST /api/v1/extract-complaint`:
 
 ```json
 {
@@ -47,7 +82,7 @@ In the Colab session, open its current `/docs` URL and use `POST /extract`. Exam
 }
 ```
 
-The endpoint URL is session-specific and should not be treated as a permanent deployment.
+The response contains detected patient symptoms, body parts, severity, any extracted duration, and inference metadata.
 
 ## Evaluation snapshot
 
@@ -57,19 +92,22 @@ See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for the metric details and limita
 
 ## Data and privacy
 
-Do not commit private patient information, access tokens, or model weights. Keep only data that is approved for sharing. The `data/` directory currently contains source and annotation files; review each file's permission and contents before publishing this repository.
+This prototype extracts information from text; it does not diagnose or recommend treatment. Use fictional examples for demos. Do not send real patient information to an unapproved service. Do not commit access tokens or model weights. The `data/` directory contains the project's training and annotation artifacts.
 
-## Next steps before submission
+## Known gaps against the assignment
 
-1. Review the notebook and remove exploratory/debug cells that are not needed to reproduce the result.
-2. Create a standalone API entry point and dependency file so a reviewer can run the service without Colab.
-3. Add the required `/api/v1/extract-complaint` route, or document the `/extract` route if the assignment owner accepts that interface.
-4. Re-run the required latency benchmark on CPU and report p50/p95/p99, memory use, and the measured hardware. The current Colab CPU examples take several seconds, so the under-300 ms CPU target has not been demonstrated.
-5. Add the model download instructions and a minimal client/demo, then verify the setup from a fresh environment.
+- Verify the standalone setup with model files in a fresh environment.
+- Run the required 200-request latency benchmark and report p50/p95/p99 and peak memory. The CPU target under 300 ms has not been demonstrated; the recorded Colab CPU examples took roughly 12–23 seconds.
+- Re-run the full gold-set evaluation after the speaker filter. The reported gold metrics are pre-filter baseline metrics.
+- The gold set contains no complaint dates or negation annotations, so those measures were not scored.
+- Add a CPU/GPU memory report and explicit attribute-binding, relaxed-span, and negation false-positive metrics if the gold annotations support them.
 
 ## Files
 
 - `SheSafes_TrackA_Encoder.ipynb` — Colab notebook for data preparation, training, evaluation, and API experiments.
-- `app/schemas.py` — request/response schema definitions.
+- `app/main.py` — FastAPI routes and startup model loading.
+- `app/inference.py` — GLiNER/deBERTa inference and rule-based normalization.
+- `app/schemas.py` — strict request/response schemas.
+- `Dockerfile` and `docker-compose.yml` — local container setup.
 - `data/` — annotation and training data artifacts; check sharing rights before publishing.
 - `docs/annotation_guide.md` — annotation conventions.

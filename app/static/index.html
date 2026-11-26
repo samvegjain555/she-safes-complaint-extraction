@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>She Safes Complaint Extraction</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; color: #18212f; }
+    h1 { margin-bottom: .3rem; }
+    .note { color: #5c6675; }
+    label { display: block; font-weight: 650; margin: 1rem 0 .35rem; }
+    textarea, input, button { box-sizing: border-box; width: 100%; font: inherit; padding: .7rem; border: 1px solid #aab4c2; border-radius: 8px; }
+    textarea { min-height: 130px; resize: vertical; }
+    button { margin-top: 1rem; border: 0; background: #1455a3; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    pre { padding: 1rem; background: #f1f4f8; border-radius: 8px; overflow: auto; white-space: pre-wrap; }
+    .warning { padding: .8rem; border-left: 4px solid #d68a00; background: #fff7e5; }
+  </style>
+</head>
+<body>
+  <h1>She Safes Complaint Extraction</h1>
+  <p class="note">Prototype demo: extracts complaint details into JSON. It does not diagnose or recommend treatment.</p>
+  <p class="warning">Use fictional examples only. Do not enter real patient information.</p>
+  <form id="extract-form">
+    <label for="complaint-date">Complaint date</label>
+    <input id="complaint-date" type="date" required>
+    <label for="description">Patient complaint</label>
+    <textarea id="description" maxlength="5000" required placeholder="Example: I have had a headache for three days."></textarea>
+    <button id="submit" type="submit">Extract details</button>
+  </form>
+  <h2>JSON response</h2>
+  <pre id="result">Enter a fictional complaint and click Extract details.</pre>
+  <script>
+    const form = document.querySelector('#extract-form');
+    const button = document.querySelector('#submit');
+    const result = document.querySelector('#result');
+    document.querySelector('#complaint-date').value = new Date().toISOString().slice(0, 10);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      result.textContent = 'Processing…';
+      try {
+        const response = await fetch('/api/v1/extract-complaint', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            complaint_date: document.querySelector('#complaint-date').value,
+            description: document.querySelector('#description').value
+          })
+        });
+        const body = await response.json();
+        result.textContent = JSON.stringify(body, null, 2);
+      } catch (error) {
+        result.textContent = `Request failed: ${error}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

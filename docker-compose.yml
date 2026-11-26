@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SHESAFES_GLINER_PATH: /models/gliner_tracka_span_v2/checkpoint-3264
+      SHESAFES_SEVERITY_PATH: /models/tracka_severity_v3_weighted
+      SHESAFES_TRAIN_DATA: /service/data/model_train_pairs.jsonl
+    volumes:
+      - ./models:/models:ro
