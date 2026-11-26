@@ -1,0 +1,20 @@
+{
+  "version": "0.1-draft",
+  "purpose": "Candidate lexical variants for normalization and synthetic training examples. These aliases are suggestions, not labels for every occurrence; context and human review still matter.",
+  "aliases": {
+    "Headache": ["headache", "head ache", "head pain"],
+    "Nausea": ["nausea", "nauseous", "queasy", "feeling sick to my stomach"],
+    "Vomiting": ["vomiting", "vomit", "throwing up", "puking"],
+    "Photophobia": ["photophobia", "sensitivity to bright light", "light sensitivity"],
+    "Dizziness": ["dizziness", "dizzy", "giddiness", "lightheadedness"],
+    "Abdominal pain": ["abdominal pain", "stomach pain", "stomach ache", "tummy pain", "belly pain", "stomach cramps"],
+    "Diarrhea": ["diarrhea", "diarrhoea", "loose motions", "loose stools"],
+    "Back pain": ["back pain", "backache", "lower back pain", "lumbar pain"],
+    "Myalgia": ["myalgia", "muscle pain", "body ache"],
+    "Cough": ["cough", "coughing"],
+    "Fever": ["fever", "high temperature"],
+    "Sore throat": ["sore throat", "throat pain"],
+    "Shortness of breath": ["shortness of breath", "hard to breathe", "difficulty breathing", "trouble breathing"],
+    "Acne": ["acne", "zits", "pimples"]
+  }
+}

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Notebook checkpoints and local environment files
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+
+# Model weights and training artifacts (publish separately if approved)
+*.safetensors
+*.pt
+*.pth
+*.bin
+checkpoints/
+models/
+
+# Local runtime outputs
+*.log
+tmp/
+
+# Keep source prompt and raw downloaded source dataset out of the project repo
+She Safes ML Intern Technical Assignment.pdf
+kaggle/medical_llm_dataset.csv
+New folder/
