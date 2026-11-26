@@ -3,3 +3,4 @@ uvicorn[standard]>=0.30,<1
 gliner>=0.2,<1
 transformers>=4.45,<5
 sentencepiece>=0.2,<1
+protobuf>=7,<8

@@ -13,16 +13,16 @@ This project is a prototype that turns a patient's free-text complaint into stru
 
 ## Run locally
 
-Use Python 3.11. Download the trained folders from Google Drive and place them here:
+Use Python 3.14.10 (the local setup was checked with this version). Download the trained folders from Google Drive and place them here:
 
 ```text
 models/
 ├── gliner_tracka_span_v2/
-│   └── checkpoint-3264/   # include gliner_config.json and model weights
-└── tracka_severity_v3_weighted/  # include config, tokenizer, and model weights
+│   └── checkpoint-3264/   # include GLiNER config, tokenizer files, spm.model, and weights
+└── tracka_severity_v3_weighted/  # include config, tokenizer files, spm.model, and weights
 ```
 
-The label and phrase lookup is built from `data/model_train_pairs_tracka_v4.jsonl`, which is included in this repository.
+The label and phrase lookup is built from `data/model_train_pairs_tracka_v4.jsonl`, which is included in this repository. For the provided local GLiNER checkpoint, special-token detection is configured automatically (`class_token_index: -1`, `vocab_size: -1`).
 
 Then install the CPU version of PyTorch and the API dependencies:
 
@@ -101,6 +101,7 @@ This prototype extracts information from text; it does not diagnose or recommend
 - Verify the standalone setup with model files in a fresh environment.
 - Run the required 200-request latency benchmark and report p50/p95/p99 and peak memory. The CPU target under 300 ms has not been demonstrated; the recorded Colab CPU examples took roughly 12–23 seconds.
 - Re-run the full gold-set evaluation after the speaker filter. The reported gold metrics are pre-filter baseline metrics.
+- A local CPU smoke check returned the expected headache JSON. Its single first-request time was about 2.8 seconds; this is not a latency benchmark and does not meet the 300 ms target.
 - The gold set contains no complaint dates or negation annotations, so those measures were not scored.
 - Add a CPU/GPU memory report and explicit attribute-binding, relaxed-span, and negation false-positive metrics if the gold annotations support them.
 
