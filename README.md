@@ -22,6 +22,8 @@ models/
 └── tracka_severity_v3_weighted/  # include config, tokenizer, and model weights
 ```
 
+The label and phrase lookup is built from `data/model_train_pairs_tracka_v4.jsonl`, which is included in this repository.
+
 Then install the CPU version of PyTorch and the API dependencies:
 
 ```bash

@@ -29,7 +29,7 @@ async def lifespan(_: FastAPI):
         ),
         training_data_path=os.getenv(
             "SHESAFES_TRAIN_DATA",
-            str(ROOT / "data" / "model_train_pairs.jsonl"),
+            str(ROOT / "data" / "model_train_pairs_tracka_v4.jsonl"),
         ),
     )
     yield

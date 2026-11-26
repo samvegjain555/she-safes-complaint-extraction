@@ -18,6 +18,11 @@ venv/
 checkpoints/
 models/
 
+# Extracted Google Drive archives kept locally after copying required assets
+/SheSafes/
+/ss1/
+/SheSafes-*/
+
 # Local runtime outputs
 *.log
 tmp/
