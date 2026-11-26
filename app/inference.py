@@ -23,6 +23,12 @@ UNIT_NAMES = {
     "minute": "MINUTES", "hour": "HOURS", "day": "DAYS",
     "week": "WEEKS", "month": "MONTHS",
 }
+BODY_PART_ALIASES = {
+    "stomach": ("ABDOMEN", "UNSPECIFIED"),
+    "abdomen": ("ABDOMEN", "UNSPECIFIED"),
+    "belly": ("ABDOMEN", "UNSPECIFIED"),
+    "tummy": ("ABDOMEN", "UNSPECIFIED"),
+}
 WEEKDAYS = {
     "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3,
     "friday": 4, "saturday": 5, "sunday": 6,
@@ -149,7 +155,7 @@ class ComplaintExtractor:
 
     def _add_durations(self, result: dict[str, Any], complaint: str, on_date: date) -> None:
         pattern = re.compile(
-            r"\bfor\s+(?P<number>\d+|one|two|three|four|five|six|seven|eight|nine|ten|a|an)"
+            r"\b(?:for|since)\s+(?P<number>\d+|one|two|three|four|five|six|seven|eight|nine|ten|a|an)"
             r"\s+(?P<unit>minutes?|hours?|days?|weeks?|months?)\b",
             re.IGNORECASE,
         )
@@ -217,8 +223,43 @@ class ComplaintExtractor:
                     entity["text"], name, entity["score"], seen,
                 )
 
-        # Recover exact annotated phrases that the span model may have missed.
+        # Normalize explicit stomach/abdomen wording to ABDOMEN even when
+        # GLiNER proposes an incorrect body region or misses the body span.
         lower = complaint.casefold()
+        for alias, (region, laterality) in BODY_PART_ALIASES.items():
+            for match in re.finditer(
+                r"(?<!\w)" + re.escape(alias) + r"(?!\w)", lower
+            ):
+                span = complaint[match.start():match.end()]
+                existing = next(
+                    (part for part in result["affected_body_parts"]
+                     if part["raw_span"].casefold() == alias),
+                    None,
+                )
+                if existing:
+                    existing["region"] = region
+                    existing["laterality"] = laterality
+                elif not self._is_other_person(complaint, span):
+                    result["affected_body_parts"].append({
+                        "region": region,
+                        "laterality": laterality,
+                        "raw_span": span,
+                    })
+
+        # Map common stomach-pain wording to the canonical training label.
+        stomach_pain = re.compile(
+            r"\b(?:stomach|abdominal|belly|tummy)\s+(?:pain|ache|aching)\b"
+            r"|\b(?:pain|ache|aching)\s+(?:in\s+(?:my\s+)?)?"
+            r"(?:stomach|abdomen|belly|tummy)\b",
+            re.IGNORECASE,
+        )
+        for match in stomach_pain.finditer(complaint):
+            self._add_symptom(
+                result, complaint, match.start(), match.end(),
+                complaint[match.start():match.end()], "Stomach Ache", 0.0, seen,
+            )
+
+        # Recover exact annotated phrases that the span model may have missed.
         for phrase in sorted(self.phrase_labels, key=len, reverse=True):
             if not phrase or phrase in BODY_WORDS:
                 continue
