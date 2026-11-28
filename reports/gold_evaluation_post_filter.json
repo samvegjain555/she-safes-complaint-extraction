@@ -1,0 +1,30 @@
+{
+  "evaluation": "post-speaker-filter gold evaluation",
+  "gold_cases": 250,
+  "predictions_saved": 250,
+  "symptoms_exact_span_and_label": {
+    "gold": 274,
+    "predicted": 330,
+    "exact_matches": 235,
+    "precision": 0.7121,
+    "recall": 0.8577,
+    "f1": 0.7781
+  },
+  "body_parts_exact_span_region_laterality": {
+    "gold": 43,
+    "predicted": 47,
+    "exact_matches": 33,
+    "precision": 0.7021,
+    "recall": 0.7674,
+    "f1": 0.7333
+  },
+  "severity_accuracy_on_matched_symptoms": {
+    "correct": 224,
+    "matched": 235,
+    "accuracy": 0.9532
+  },
+  "extra_predictions_matching_other_person_gold": 35,
+  "negation_and_duration": "not scored: gold set has no negation labels or complaint dates",
+  "prediction_run_seconds_this_invocation": 917.89,
+  "caveat": "Project gold-set evaluation only; not clinical validation."
+}

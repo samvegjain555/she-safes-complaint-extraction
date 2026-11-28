@@ -1,0 +1,36 @@
+{
+  "endpoint": "http://127.0.0.1:8000/api/v1/extract-complaint",
+  "requests_requested": 200,
+  "warmup_requests": 5,
+  "requests_succeeded": 200,
+  "requests_failed": 0,
+  "hardware": {
+    "platform": "nt",
+    "python": "3.14.10",
+    "processor_identifier": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "logical_processors": 16
+  },
+  "client_latency_ms": {
+    "p50": 3246.4,
+    "p95": 3826.5,
+    "p99": 4199.36,
+    "mean": 3308.36
+  },
+  "model_inference_ms": {
+    "p50": 3242.68,
+    "p95": 3822.12,
+    "p99": 4193.75
+  },
+  "process_memory": {
+    "api_pid": 17612,
+    "initial_rss_mb": 1352.53,
+    "peak_sampled_rss_mb": 1989.54,
+    "sampling_note": "RSS sampled after each request; this is a sampled peak, not an OS-level guaranteed peak."
+  },
+  "total_elapsed_seconds": 680.24,
+  "failures": [],
+  "limitations": [
+    "Local CPU benchmark on this machine; not a production load test.",
+    "Requests are sequential and use fictional complaint examples."
+  ]
+}

@@ -5,8 +5,8 @@ This project is a prototype that turns a patient's free-text complaint into stru
 ## Current status
 
 - The models were trained and evaluated in Google Colab.
-- A FastAPI demo was run from Colab and returned JSON.
-- This repository now includes a standalone FastAPI entry point, inference module, Docker setup, and a small browser demo. The local API setup has not yet been verified in a fresh environment.
+- The FastAPI demo was run from Colab and returned JSON. The standalone API has also been run locally with the trained models on CPU and returned structured JSON.
+- This repository includes the FastAPI entry point, inference module, Docker setup, and a small browser demo. The tested local setup works with the model folders installed, but a fresh-machine setup and Docker deployment have not been verified.
 - Trained model weights are not included. They must be downloaded from the project's Google Drive and placed in the folders below before starting the API.
 - The Colab URL is temporary and stops working when its runtime stops.
 - The original training notebook remains available for the Colab training workflow.
@@ -88,9 +88,9 @@ The response contains detected patient symptoms, body parts, severity, any extra
 
 ## Evaluation snapshot
 
-The saved gold-set evaluation was run before the speaker-filter change. It measured patient symptom exact span-and-label F1 of 0.706, body-part exact span/region/laterality F1 of 0.701, and severity accuracy of 0.953 on matched symptoms. These are baseline results, not post-filter metrics. The gold set has no complaint dates or negation annotations, so date-relative duration and negation were not scored. Do not describe these results as a complete clinical validation.
+The 250-case held-out gold review was evaluated after the speaker filter: patient symptom exact span-and-label F1 0.778, body-part exact span/region/laterality F1 0.733, and severity accuracy 0.953 on matched symptoms. The gold set has no complaint dates or negation annotations, so date-relative duration and negation were not scored. These project results are not clinical validation. See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for the full methodology and limitations.
 
-See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for the metric details and limitations.
+The 200-request local CPU benchmark succeeded on all requests, with p50 3.25 s, p95 3.83 s, p99 4.20 s, and peak sampled API-process RSS about 1.99 GB. The assignment's under-300-ms CPU target is not met.
 
 ## Data and privacy
 
@@ -98,12 +98,21 @@ This prototype extracts information from text; it does not diagnose or recommend
 
 ## Known gaps against the assignment
 
-- Verify the standalone setup with model files in a fresh environment.
-- Run the required 200-request latency benchmark and report p50/p95/p99 and peak memory. The CPU target under 300 ms has not been demonstrated; the recorded Colab CPU examples took roughly 12–23 seconds.
-- Re-run the full gold-set evaluation after the speaker filter. The reported gold metrics are pre-filter baseline metrics.
-- A local CPU smoke check returned the expected headache JSON. Its single first-request time was about 2.8 seconds; this is not a latency benchmark and does not meet the 300 ms target.
-- The gold set contains no complaint dates or negation annotations, so those measures were not scored.
-- Add a CPU/GPU memory report and explicit attribute-binding, relaxed-span, and negation false-positive metrics if the gold annotations support them.
+- CPU latency remains above the assignment's 300 ms target; GPU inference and production load have not been benchmarked.
+- Verify installation on a separate clean machine and verify the Docker setup.
+- Speaker attribution still has errors; see the 35 predictions matching other-person annotations in the post-filter gold review.
+- The gold set contains no complaint dates or negation labels, so those measures were not scored.
+- This is a prototype and has not undergone clinical validation.
+
+## Reproducible evaluation
+
+With the API running locally and the environment activated, reproduce the 200-request benchmark with:
+
+```powershell
+python scripts/benchmark_api.py --count 200 --warmup 5
+```
+
+Re-run the gold evaluation with `python scripts/evaluate_gold_api.py` when `SheSafes/data/gold_review_250.jsonl` is available locally. Reports and methodology are in `reports/` and [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 
 ## Files
 
